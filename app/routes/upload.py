@@ -30,23 +30,23 @@ async def upload_audio(file: UploadFile = File(...)):
         temp_path = temp_file.name
         
     try:
-        # 1. Transcribe (Service)
+        # Step 1: Transcribe the raw audio using Faster-Whisper
         words, raw_text = await asyncio.to_thread(transcribe_audio, temp_path)
         
-        # 2. Resemblyzer Diarization (Service)
+        # Step 2: Run Resemblyzer to split the audio into distinct speaker clusters
         clustered_segments = await asyncio.to_thread(process_diarization, temp_path, words)
         
-        # 3. LLM Role Tagging (Service)
+        # Step 3: Use the LLM to figure out who is the agent and who is the customer
         final_turns = await asyncio.to_thread(identify_roles_and_merge, clustered_segments)
         
-        # 4. Final Conversation Build (Service)
+        # Step 4: Stitch the turns together into a clean, readable conversation
         conversation = await asyncio.to_thread(build_conversation, final_turns)
         
-        # 5. Calculate Fast Metrics (Service)
+        # Step 5: Quickly calculate timing metrics like talk ratios and interruptions
         last_end = conversation[-1]["end"] if conversation else 0.0
         metrics = await asyncio.to_thread(calculate_metrics, conversation, last_end)
 
-        # 6. Execute Parallel Enterprise Microservices
+        # Step 6: Fire off all the heavy AI analysis tasks in parallel so we don't block the server
         analysis, compliance, payment, security = await asyncio.gather(
             asyncio.to_thread(analyze_transcript, conversation),
             asyncio.to_thread(check_compliance, conversation),
@@ -54,7 +54,7 @@ async def upload_audio(file: UploadFile = File(...)):
             asyncio.to_thread(detect_security, conversation)
         )
         
-        # 7. Map to Strict Enterprise Pillars
+        # Step 7: Bundle everything up into our 5 core enterprise data pillars
         return {
             "raw_transcription": raw_text,
             "customer_experience": {
