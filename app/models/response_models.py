@@ -8,12 +8,21 @@ class ConversationTurn(BaseModel):
 class FormattedTranscription(BaseModel):
     conversation: List[ConversationTurn]
 
+class AgentPerformance(BaseModel):
+    empathy_score: float
+    communication_score: float
+    problem_solving_score: float
+    feedback_summary: str
+
 class CallAnalysis(BaseModel):
     summary: str
     customer_sentiment: str
     issue_type: str
     resolution_status: str
-    agent_score: float
+    call_risk: str
+    customer_intent: str
+    conversation_stage_detected: str
+    agent_performance: AgentPerformance
 
 class CallMetrics(BaseModel):
     call_duration: str

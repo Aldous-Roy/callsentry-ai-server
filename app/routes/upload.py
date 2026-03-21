@@ -1,11 +1,18 @@
 import tempfile
+import os
+import asyncio
 from fastapi import APIRouter, File, UploadFile
 from app.services.transcription import transcribe_audio
 from app.services.diarization import process_diarization
 from app.services.role_classifier import identify_roles_and_merge
 from app.services.conversation_builder import build_conversation
-from app.services.call_analysis import analyze_call
 from app.services.metrics import calculate_metrics
+
+# Decoupled Analytical Services
+from app.services.analysis_service import analyze_transcript
+from app.services.compliance_service import check_compliance
+from app.services.payment_service import detect_payment
+
 from app.models.response_models import UploadResponse
 
 router = APIRouter()
@@ -22,49 +29,37 @@ async def upload_audio(file: UploadFile = File(...)):
         temp_path = temp_file.name
         
     try:
-        # 1. Transcribe
-        segments, raw_text = transcribe_audio(temp_path)
+        # 1. Transcribe (Service)
+        words, raw_text = await asyncio.to_thread(transcribe_audio, temp_path)
         
-        # 2. Resemblyzer Diarization
-        clustered_segments = process_diarization(temp_path, segments)
+        # 2. Resemblyzer Diarization (Service)
+        clustered_segments = await asyncio.to_thread(process_diarization, temp_path, words)
         
-        # 3. LLM Role Tagging
-        final_turns = identify_roles_and_merge(clustered_segments)
+        # 3. LLM Role Tagging (Service)
+        final_turns = await asyncio.to_thread(identify_roles_and_merge, clustered_segments)
         
-        # 4. Final Conversation Build
-        conversation = build_conversation(final_turns)
+        # 4. Final Conversation Build (Service)
+        conversation = await asyncio.to_thread(build_conversation, final_turns)
         
-        # 7. Call Analysis via Ollama
-        analysis = analyze_call(conversation)
-        
-        # 8. Calculate Metrics
+        # 5. Calculate Fast Metrics (Service)
         last_end = conversation[-1]["end"] if conversation else 0.0
-        metrics = calculate_metrics(conversation, last_end)
+        metrics = await asyncio.to_thread(calculate_metrics, conversation, last_end)
+
+        # 6. Execute Parallel LLM Microservices
+        analysis, compliance, payment = await asyncio.gather(
+            asyncio.to_thread(analyze_transcript, conversation),
+            asyncio.to_thread(check_compliance, conversation),
+            asyncio.to_thread(detect_payment, conversation)
+        )
         
-        # 9. Build response
+        # 7. Build modular response
         return {
             "raw_transcription": raw_text,
-            "analysis": {
-                "summary": analysis["summary"],
-                "customer_sentiment": analysis["customer_sentiment"],
-                "issue_type": analysis["issue_type"],
-                "resolution_status": analysis["resolution_status"],
-                "agent_score": analysis["agent_score"]
-            },
+            "analysis": analysis,
             "metrics": metrics,
-            "sop_compliance": analysis.get("sop_compliance", {
-                "greeting_used": False,
-                "verification_done": False,
-                "refund_policy_explained": False,
-                "polite_closing": False
-            }),
-            "payment_analytics": analysis.get("payment_analytics", {
-                "payment_method_detected": "none",
-                "refund_requested": False,
-                "refund_status": "n/a"
-            })
+            "sop_compliance": compliance,
+            "payment_analytics": payment
         }
     finally:
-        import os
         if os.path.exists(temp_path):
             os.remove(temp_path)
