@@ -8,42 +8,56 @@ class ConversationTurn(BaseModel):
 class FormattedTranscription(BaseModel):
     conversation: List[ConversationTurn]
 
+class EmotionPoint(BaseModel):
+    stage: str
+    emotion: str
+
+class CustomerExperience(BaseModel):
+    summary: str
+    call_category: str
+    root_cause: str
+    customer_sentiment: str
+    emotion_timeline: List[EmotionPoint]
+    issue_type: str
+    resolution_status: str
+
 class AgentPerformance(BaseModel):
+    call_quality_score: float
     empathy_score: float
     communication_score: float
     problem_solving_score: float
     feedback_summary: str
+    agent_recommendations: List[str]
 
-class CallAnalysis(BaseModel):
-    summary: str
-    customer_sentiment: str
-    issue_type: str
-    resolution_status: str
-    call_risk: str
-    customer_intent: str
-    conversation_stage_detected: str
-    agent_performance: AgentPerformance
-
-class CallMetrics(BaseModel):
+class OperationalInsights(BaseModel):
     call_duration: str
     agent_talk_ratio: int
     customer_talk_ratio: int
     interruptions: int
+    call_risk: str
+    conversation_stage_detected: str
+    key_events: List[str]
 
-class SopCompliance(BaseModel):
+class ComplianceMonitoring(BaseModel):
     greeting_used: bool
     verification_done: bool
     refund_policy_explained: bool
     polite_closing: bool
-
-class PaymentAnalytics(BaseModel):
     payment_method_detected: str
     refund_requested: bool
     refund_status: str
 
+class SecurityChecks(BaseModel):
+    pii_leakage_detected: bool
+    pii_detected: List[str]
+    fraud_suspicion: bool
+    authentication_verified: bool
+    security_notes: str
+
 class UploadResponse(BaseModel):
     raw_transcription: str
-    analysis: CallAnalysis
-    metrics: CallMetrics
-    sop_compliance: SopCompliance
-    payment_analytics: PaymentAnalytics
+    customer_experience: CustomerExperience
+    agent_performance: AgentPerformance
+    operational_insights: OperationalInsights
+    compliance_monitoring: ComplianceMonitoring
+    security_checks: SecurityChecks

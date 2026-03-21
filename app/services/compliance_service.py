@@ -1,7 +1,6 @@
 import requests
 import json
 import logging
-from app.models.response_models import SopCompliance
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "llama3.2"
