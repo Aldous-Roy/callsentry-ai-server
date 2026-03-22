@@ -1,63 +1,50 @@
 from pydantic import BaseModel
-from typing import List
-
-class ConversationTurn(BaseModel):
-    speaker: str
-    text: str
-
-class FormattedTranscription(BaseModel):
-    conversation: List[ConversationTurn]
-
-class EmotionPoint(BaseModel):
-    stage: str
-    emotion: str
+from typing import List, Dict, Any, Optional
 
 class CustomerExperience(BaseModel):
     summary: str
-    call_category: str
-    root_cause: str
     customer_sentiment: str
-    emotion_timeline: List[EmotionPoint]
+    call_category: str
     issue_type: str
+    root_cause: str
     resolution_status: str
+    customer_intent: str
+    call_risk: str
+    emotion_timeline: List[str]
 
 class AgentPerformance(BaseModel):
-    call_quality_score: float
-    empathy_score: float
-    communication_score: float
-    problem_solving_score: float
+    call_quality_score: int
+    empathy_score: int
+    communication_score: int
+    problem_solving_score: int
     feedback_summary: str
-    agent_recommendations: List[str]
+    live_coaching: List[str]
 
 class OperationalInsights(BaseModel):
-    call_duration: str
-    agent_talk_ratio: int
-    customer_talk_ratio: int
+    call_duration: float
+    agent_talk_ratio: float
+    customer_talk_ratio: float
     interruptions: int
-    call_risk: str
-    conversation_stage_detected: str
     key_events: List[str]
+    conversation_stage_detected: List[str]
 
 class ComplianceMonitoring(BaseModel):
     greeting_used: bool
     verification_done: bool
     refund_policy_explained: bool
     polite_closing: bool
+
+class PaymentAnalytics(BaseModel):
     payment_method_detected: str
     refund_requested: bool
     refund_status: str
 
 class SecurityChecks(BaseModel):
-    pii_leakage_detected: bool
-    pii_detected: List[str]
+    pii_leakage: List[str]
     fraud_suspicion: bool
     authentication_verified: bool
-    security_notes: str
 
 class UploadResponse(BaseModel):
     raw_transcription: str
-    customer_experience: CustomerExperience
-    agent_performance: AgentPerformance
-    operational_insights: OperationalInsights
-    compliance_monitoring: ComplianceMonitoring
-    security_checks: SecurityChecks
+    clean_transcription: str
+    analysis: Dict[str, Any]
